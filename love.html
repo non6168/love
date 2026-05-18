@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Game 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:"Kanit", Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  padding:15px;
+  background:linear-gradient(135deg,#000,#1a1a1a,#ff4d6d,#fff);
+  background-size:400% 400%;
+  animation:bgMove 12s ease infinite;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* BG */
+.bg{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+}
+.bg div{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  opacity:0;
+  transition:opacity 1.5s ease, transform 6s ease;
+  transform:scale(1.1);
+  filter:brightness(0.65);
+}
+.bg .active{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* caption */
+#caption{
+  position:fixed;
+  bottom:60px;
+  left:50%;
+  transform:translateX(-50%);
+  color:#fff;
+  font-size:24px;
+  text-align:center;
+  text-shadow:0 0 15px rgba(0,0,0,.8);
+  opacity:0;
+  transition:opacity 1s;
+  padding:0 20px;
+}
+#caption.show{opacity:1;}
+
+#startScreen{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#000,#ff4d6d);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  font-size:24px;
+  z-index:9999;
+  cursor:pointer;
+}
+
+.card{
+  background:rgba(255,255,255,.95);
+  padding:25px;
+  border-radius:25px;
+  text-align:center;
+  max-width:420px;
+  border:2px solid #ff4d6d;
+}
+
+h1{color:#ff2e63;}
+
+button{
+  font-size:18px;
+  padding:12px 22px;
+  margin:8px;
+  border:none;
+  border-radius:40px;
+  cursor:pointer;
+}
+
+#yesBtn{background:#ff2e63;color:#fff;}
+#noBtn{background:#111;color:#fff;}
+
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:99999;
+}
+
+.heart{
+  position:fixed;
+  bottom:-30px;
+  animation:floatUp linear;
+}
+@keyframes floatUp{
+  to{transform:translateY(-115vh);}
+}
+
+.boom{
+  position:fixed;
+  animation:boom 1.4s forwards;
+}
+@keyframes boom{
+  to{
+    transform:translate(var(--x),var(--y)) scale(1.8);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg">
+  <div id="bg1"></div>
+  <div id="bg2"></div>
+</div>
+
+<div id="caption"></div>
+
+<div id="startScreen">💖 แตะเพื่อเริ่ม 💖</div>
+
+<div class="card">
+  <h1>เทอรักเค้าป่าว 💕</h1>
+  <button id="yesBtn">รัก 💖</button>
+  <button id="noBtn">ไม่รัก 😢</button>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="YTDown_YouTube_Media_4n1ceSkS5js_009_128k.mp3">
+</audio>
+
+<script>
+const startScreen = document.getElementById("startScreen");
+const music = document.getElementById("bgMusic");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+
+const name = "มะมัย"; // 🔥 เปลี่ยนชื่อ
+
+let noCount=0,size=18;
+
+startScreen.onclick=()=>{
+  music.play();
+  startScreen.style.display="none";
+};
+
+yesBtn.disabled=true;
+
+/* NO */
+function moveNoBtn(){
+  noBtn.style.transform=`translate(${Math.random()*260-130}px,${Math.random()*180-90}px)`;
+}
+function activateRunMode(){
+  noBtn.addEventListener("mouseenter",moveNoBtn);
+}
+
+noBtn.onclick=()=>{
+  if(noCount>=10)return;
+  noCount++;
+  size+=4;
+  yesBtn.style.fontSize=size+"px";
+
+  if(noCount<9){
+    noBtn.innerText=`No (${10-noCount}) 😢`;
+  }
+
+  if(noCount===9){
+    noBtn.innerText="No ครั้งสุดท้ายแน่นะ 😉";
+    activateRunMode();
+  }
+
+  if(noCount===10){
+    showPopup();
+  }
+};
+
+function showPopup(){
+  const popup=document.createElement("div");
+  popup.className="popup";
+  popup.innerHTML=`<div style="background:#fff;padding:20px;border-radius:20px;text-align:center">
+    <h2>ไม่รักเค้าจริงหรอ 😭</h2>
+    <button onclick="closePopup()">โอเคงับ 💕</button>
+  </div>`;
+  document.body.appendChild(popup);
+}
+
+function closePopup(){
+  document.querySelector(".popup").remove();
+  yesBtn.disabled=false;
+  noBtn.style.display="none";
+}
+
+/* slides (flow เขินจริง) */
+const slides=[
+  {img:"2.png",text:`วันแรกที่เราเจอกัน ${name} 💕`},
+  {img:"1.png",text:`ตอนนั้นยังไม่คิดเลยว่า...`},
+  {img:"3.png",text:`จะมีคนๆนึง เข้ามาสำคัญขนาดนี้ 🥺`},
+  {img:"image.png",text:`ทุกช่วงเวลาที่อยู่ด้วยกัน มันมีค่ามากเลยนะ 💖`},
+  {img:"screenshot.png",text:`บางทีแค่ได้อยู่ใกล้ๆ ก็มีความสุขแล้ว 🫶`},
+  {img:"1.png",text:`ไม่ต้องพิเศษอะไรเลย แค่เป็น ${name} ก็พอ ❤️`},
+  {img:"2.png",text:`แล้วก็อยากบอกว่า...`},
+  {img:"3.png",text:`เราชอบ ${name} มากๆนะ 💕`},
+  {img:"image.png",text:`อยู่ด้วยกันไปนานๆนะ 🥰`}
+];
+
+let index=0,current=0;
+const bg1=document.getElementById("bg1");
+const bg2=document.getElementById("bg2");
+const caption=document.getElementById("caption");
+
+function typeText(el,text,speed=40){
+  el.innerText="";
+  let i=0;
+  let timer=setInterval(()=>{
+    el.innerText+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(timer);
+  },speed);
+}
+
+let started=false;
+
+function startSlideshow(){
+  if(started) return;
+  started=true;
+
+  bg1.style.backgroundImage=`url(${slides[0].img})`;
+  bg1.classList.add("active");
+
+  typeText(caption,slides[0].text);
+  caption.classList.add("show");
+
+  setInterval(()=>{
+    index=(index+1)%slides.length;
+
+    let next=current?bg1:bg2;
+    let curr=current?bg2:bg1;
+
+    next.style.backgroundImage=`url(${slides[index].img})`;
+
+    next.classList.add("active");
+    curr.classList.remove("active");
+
+    caption.classList.remove("show");
+
+    setTimeout(()=>{
+      typeText(caption,slides[index].text);
+      caption.classList.add("show");
+    },300);
+
+    current=current?0:1;
+
+  },4000);
+}
+
+/* YES */
+yesBtn.onclick=()=>{
+  if(noCount<10)return;
+
+  explodeHearts();
+  document.body.style.animation="none";
+
+  startSlideshow();
+
+  document.querySelector(".card").innerHTML=`
+    <h1>💖 ในที่สุดก็ใจอ่อน 💖</h1>
+    <p style="font-size:22px;color:#ff2e63;">
+      ${name} เป็นคนที่เรารักมากนะ 🥰
+    </p>
+  `;
+};
+
+/* effects */
+function explodeHearts(){
+  for(let i=0;i<40;i++){
+    let h=document.createElement("div");
+    h.className="boom";
+    h.innerHTML="💖";
+    h.style.left="50%";
+    h.style.top="50%";
+    h.style.setProperty("--x",(Math.random()*600-300)+"px");
+    h.style.setProperty("--y",(Math.random()*600-300)+"px");
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),1400);
+  }
+}
+
+function heart(){
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💖";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(Math.random()*20+15)+"px";
+  h.style.animationDuration=(Math.random()*3+2)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),5000);
+}
+setInterval(heart,300);
+
+</script>
+
+</body>
+</html>
